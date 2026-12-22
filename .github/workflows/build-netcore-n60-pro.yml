@@ -1,4 +1,4 @@
-name: 磊科N60PRO专用
+name: Build Netcore N60 Pro
 
 "on":
   workflow_dispatch:
@@ -98,3 +98,18 @@ jobs:
 
       - name: Publish firmware release
         if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: n60pro-build-${{ github.run_number }}
+          name: "Netcore N60 Pro firmware build ${{ github.run_number }}"
+          body: |
+            ImmortalWrt 24.10 (kernel 6.6) for Netcore N60 Pro
+            Includes PassWall, SSR-Plus, Tailscale, MTK hardware acceleration
+            Admin: 192.168.6.1 (root, no password by default)
+            Flash via U-Boot (192.168.1.1) with *-squashfs-sysupgrade.bin
+          files: |
+            firmware/*-squashfs-sysupgrade.bin
+            firmware/*-initramfs-kernel.bin
+            firmware/sha256sums
+            firmware/netcore-n60-pro.config
+          fail_on_unmatched_files: false
