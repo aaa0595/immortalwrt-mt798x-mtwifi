@@ -1,4 +1,4 @@
-name: Build Netcore N60 Pro
+name: 磊科N60PRO专用
 
 "on":
   workflow_dispatch:
@@ -10,7 +10,7 @@ name: Build Netcore N60 Pro
       - "defconfig/mt7986-netcore-n60-pro.config"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: build-netcore-n60-pro-${{ github.ref }}
@@ -49,9 +49,9 @@ jobs:
           path: |
             dl
             ~/.ccache
-          key: ${{ runner.os }}-n60-pro-${{ hashFiles('defconfig/mt7986-netcore-n60-pro.config', 'feeds.conf.default') }}
+          key: ${{ runner.os }}-n60-pro-v2-${{ hashFiles('defconfig/mt7986-netcore-n60-pro.config', 'feeds.conf.default') }}
           restore-keys: |
-            ${{ runner.os }}-n60-pro-
+            ${{ runner.os }}-n60-pro-v2-
 
       - name: Update and install feeds
         run: |
@@ -69,6 +69,7 @@ jobs:
 
       - name: Download sources
         run: |
+          rm -rf dl/go-mod-cache
           make download -j8
           find dl -type f -size -1024c -print -delete
 
@@ -94,3 +95,6 @@ jobs:
           path: firmware/
           retention-days: 30
           if-no-files-found: error
+
+      - name: Publish firmware release
+        if: success()
